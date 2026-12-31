@@ -82,11 +82,14 @@ MESA3D_GLES_BINS := \
     $($(M_TARGET_PREFIX)MESA3D_LIBGLESV1_BIN) \
     $($(M_TARGET_PREFIX)MESA3D_LIBGLESV2_BIN) \
 
-# Use the Meson of the tree when there is one: the one of the host may be too old.
+# Use the Meson of the tree when there is one: the one of the host may be too old. Ninja also comes from
+# the tree, and nothing is downloaded during the build.
 MESA3D_MESON := $(if $(wildcard external/meson/meson.py),python3 $(AOSP_ABSOLUTE_PATH)/external/meson/meson.py,meson)
+MESA3D_NINJA := $(AOSP_ABSOLUTE_PATH)/prebuilts/build-tools/linux-x86/bin/ninja
 
 MESON_GEN_NINJA := \
-	cd $(MESON_OUT_DIR) && PATH=/usr/bin:/usr/local/bin:$$PATH $(MESA3D_MESON) ./build \
+	cd $(MESON_OUT_DIR) && NINJA=$(MESA3D_NINJA) PATH=/usr/bin:/usr/local/bin:$$PATH $(MESA3D_MESON) ./build \
+	--wrap-mode=nodownload                                                       \
 	--cross-file $(call relative-to-absolute,$(MESON_GEN_DIR))/aosp_cross        \
 	--buildtype=release                                                          \
 	-Dplatforms=android                                                          \
@@ -103,7 +106,7 @@ MESON_GEN_NINJA := \
 	-Dandroid-libbacktrace=disabled                                              \
 	$(BOARD_MESA3D_MESON_ARGS)                                                   \
 
-MESON_BUILD := PATH=/usr/bin:/bin:/sbin:$$PATH ninja -C $(MESON_OUT_DIR)/build
+MESON_BUILD := PATH=/usr/bin:/bin:/sbin:$$PATH $(MESA3D_NINJA) -C $(MESON_OUT_DIR)/build
 
 $(MESON_GEN_FILES_TARGET): MESON_CPU_FAMILY := $(subst arm64,aarch64,$(TARGET_$(M_TARGET_PREFIX)ARCH))
 
