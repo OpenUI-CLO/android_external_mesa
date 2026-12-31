@@ -250,6 +250,8 @@ $(MESON_GEN_FILES_TARGET): PREPROCESS_MESON_CONFIGS:=$(PREPROCESS_MESON_CONFIGS)
 $(MESON_GEN_FILES_TARGET): MESON_GEN_DIR:=$(MESON_GEN_DIR)
 $(MESON_GEN_FILES_TARGET): $(sort $(shell find -L $(MESA3D_TOP) -not -path '*/\.*'))
 	mkdir -p $(dir $@)
+	# Meson would still find the packages that MESON_GEN_PKGCONFIGS no longer lists.
+	rm -f $(dir $@)/*.pc
 	echo -e "[properties]\n"                                                                                                  \
 		"c_args = [$(foreach flag,$(call filter-c-flags,$(m-c-flags)),'$(flag)', ) \
                            $(foreach inc,$(nospace-includes),'$(call abs-include,$(inc))', )'']\n" \
