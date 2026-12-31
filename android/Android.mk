@@ -123,9 +123,9 @@ LOCAL_SHARED_LIBRARIES += \
     libhidlbase \
     libutils
 ifeq ($(shell test $(PLATFORM_SDK_VERSION) -ge 35; echo $$?), 0)
-LOCAL_SHARED_LIBRARIES += libui
+# Not libui, so that u_gralloc uses the mapper 4.0 API: apps load the driver in the sphal namespace, and
+# the libui of vendor is not a same-process HAL library.
 LOCAL_STATIC_LIBRARIES += libzstd
-MESON_GEN_PKGCONFIGS += ui
 endif
 MESON_GEN_PKGCONFIGS += android.hardware.graphics.mapper:4.0
 endif
